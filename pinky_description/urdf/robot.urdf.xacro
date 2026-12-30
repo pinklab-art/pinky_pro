@@ -6,9 +6,13 @@
     <xacro:arg name="is_sim" default="false"/>
     <xacro:arg name="cam_tilt_deg" default="8"/>
     <xacro:arg name="screen_tilt_deg" default="-25"/>
+    <xacro:arg name="topic_ns" default="__same__"/>
+    <xacro:arg name="camera" default="true"/>
 
     <xacro:insert_robot namespace="$(arg namespace)"
                         is_sim="$(arg is_sim)"
                         cam_tilt_deg="$(arg cam_tilt_deg)"
-                        screen_tilt_deg="$(arg screen_tilt_deg)"/>
+                        screen_tilt_deg="$(arg screen_tilt_deg)"
+                        topic_ns="$(arg topic_ns)"
+                        camera="$(arg camera)"/>
 </robot>

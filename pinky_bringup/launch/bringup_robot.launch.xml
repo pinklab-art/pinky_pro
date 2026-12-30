@@ -1,29 +1,36 @@
 <?xml version='1.0' ?>
 
 <launch>
+    <arg name="namespace" default=""/>
     <arg name="use_sim_time" default="False"/> 
     <arg name="wheel_radius" default="0.027"/>
     <arg name="wheel_separation" default="0.0961"/>
 
     <include file="$(find-pkg-share pinky_description)/launch/upload_robot.launch.py">
+        <arg name="namespace" value="$(var namespace)"/>
         <arg name="use_sim_time" value="$(var use_sim_time)"/>
     </include>
 
-    <include file="$(find-pkg-share sllidar_ros2)/launch/sllidar_c1_launch.py">
-        <arg name="serial_port" value="/dev/ttyAMA0"/>
-        <arg name="frame_id" value="rplidar_link"/>
-        <arg name="inverted" value="false"/>
-        <arg name="angle_compensate" value="true"/>
-        <arg name="scan_mode" value="DenseBoost"/>
-    </include>
+    <group>
+        <push-ros-namespace namespace="$(var namespace)"/>
 
-    <node pkg="pinky_bringup" exec="bringup">
-        <param from="$(find-pkg-share pinky_bringup)/config/pinky_params.yaml"/>
-        <param name="wheel_radius" value="$(var wheel_radius)"/>
-        <param name="wheel_separation" value="$(var wheel_separation)"/>
-    </node>
-    
-    <node pkg="pinky_bringup" exec="battery_publisher">
-    </node>
-    
+        <include file="$(find-pkg-share sllidar_ros2)/launch/sllidar_c1_launch.py">
+            <arg name="serial_port" value="/dev/ttyAMA0"/>
+            <arg name="frame_id" value="rplidar_link"/>
+            <arg name="inverted" value="false"/>
+            <arg name="angle_compensate" value="true"/>
+            <arg name="scan_mode" value="DenseBoost"/>
+        </include>
+
+        <node pkg="pinky_bringup" exec="bringup">
+            <param from="$(find-pkg-share pinky_bringup)/config/pinky_params.yaml"/>
+            <param name="wheel_radius" value="$(var wheel_radius)"/>
+            <param name="wheel_separation" value="$(var wheel_separation)"/>
+            <remap from="/tf" to="tf"/>
+        </node>
+
+        <node pkg="pinky_bringup" exec="battery_publisher">
+        </node>
+    </group>
+
 </launch>

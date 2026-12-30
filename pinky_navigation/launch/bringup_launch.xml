@@ -6,6 +6,9 @@
     <arg name="map" default=""/>
     <arg name="use_sim_time" default="False"/>
     <arg name="params_file" default="$(find-pkg-share pinky_navigation)/params/nav2_params.yaml"/>
+    <arg name="initial_x" default="0.0"/>
+    <arg name="initial_y" default="0.0"/>
+    <arg name="initial_yaw" default="0.0"/>
     <arg name="autostart" default="True"/>
     <arg name="container_name" default="nav2_container"/>
     <arg name="use_composition" default="True"/>
@@ -19,10 +22,15 @@
                        'waypoint_follower',
                        'velocity_smoother']"/>
 
+    <!-- load_composable_node does not add the pushed namespace to its target: give it the full name -->
+    <let name="container_full" value="$(var namespace)/$(var container_name)"/>
+    <!-- per-robot params: namespace root key, scan topic and initial pose -->
+    <let name="params_full" value="$(command '$(find-pkg-prefix pinky_navigation)/lib/pinky_navigation/nav2_namespace_params.py --params-file=$(var params_file) --namespace=$(var namespace) --x=$(var initial_x) --y=$(var initial_y) --yaw=$(var initial_yaw)')"/>
+
     <group>
         <push-ros-namespace namespace="$(var namespace)"/>
         <node pkg="rclcpp_components" exec="component_container_isolated" name='$(var container_name)' output="screen" args="--ros-args --log-level $(var log_level)">
-            <param from="$(var params_file)"/>
+            <param from="$(var params_full)"/>
             <param name='map' value="$(var map)"/>
             <param name='autostart' value="$(var autostart)"/>
             <param name='use_sim_time' value="$(var use_sim_time)"/>
@@ -31,24 +39,27 @@
             <remap from="/tf_static" to="tf_static"/>
         </node>
 
+        <!-- the namespace is already pushed above: pass an empty one so it is not added twice -->
         <include file="$(find-pkg-share pinky_navigation)/launch/localization_launch.xml">
-            <arg name="params_file" value="$(var params_file)"/>
+            <arg name="namespace" value=""/>
+            <arg name="params_file" value="$(var params_full)"/>
             <arg name="map" value="$(var map)"/>
             <arg name="use_sim_time" value="$(var use_sim_time)"/>
             <arg name="autostart" value="$(var autostart)"/>
             <arg name="use_composition" value="$(var use_composition)"/>
             <arg name="use_respawn" value="$(var use_respawn)"/>
-            <arg name="container_name" value="$(var container_name)"/>
+            <arg name="container_name" value="$(var container_full)"/>
             <arg name='lifecycle_nodes' value="$(var lifecycle_nodes_local)"/>
         </include>
 
         <include file="$(find-pkg-share pinky_navigation)/launch/navigation_launch.xml">
-            <arg name="params_file" value="$(var params_file)"/>
+            <arg name="namespace" value=""/>
+            <arg name="params_file" value="$(var params_full)"/>
             <arg name="use_sim_time" value="$(var use_sim_time)"/>
             <arg name="autostart" value="$(var autostart)"/>
             <arg name="use_composition" value="$(var use_composition)"/>
             <arg name="use_respawn" value="$(var use_respawn)"/>
-            <arg name="container_name" value="$(var container_name)"/>
+            <arg name="container_name" value="$(var container_full)"/>
             <arg name='lifecycle_nodes' value="$(var lifecycle_nodes_nav)"/>
         </include>
     </group>

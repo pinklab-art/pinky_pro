@@ -34,12 +34,16 @@ def generate_launch_description():
                         get_package_share_directory('pinky_description'),
                         'urdf/robot.urdf.xacro',
                     ]),
-                    ' namespace:=', namespace,
+                    ' topic_ns:=', namespace,
                     ' is_sim:=', LaunchConfiguration('is_sim'),
                     ' cam_tilt_deg:=', LaunchConfiguration('cam_tilt_deg')
                 ]),
-            'frame_prefix': [namespace],
-        }]
+        }],
+        # frame names stay the same for every robot, tf is split by namespace
+        remappings=[
+            ('/tf', 'tf'),
+            ('/tf_static', 'tf_static'),
+        ]
     )
 
     jsp_node = Node(
