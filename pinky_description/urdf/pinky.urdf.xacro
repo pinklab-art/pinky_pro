@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-    <xacro:macro name="insert_robot" params="namespace is_sim:=false cam_tilt_deg screen_tilt_deg">
+    <xacro:macro name="insert_robot" params="namespace is_sim:=false cam_tilt_deg screen_tilt_deg topic_ns:=__same__ camera:=true">
         <xacro:include filename="$(find pinky_description)/urdf/common/insert_inertia.urdf.xacro"/>
 
         <link name="base_footprint"/>
@@ -297,7 +297,7 @@
 
         <xacro:if value="${is_sim}">
             <xacro:include filename="$(find pinky_description)/urdf/pinky_gz.urdf.xacro"/>
-            <xacro:insert_gz_sim namespace="${namespace}"/>
+            <xacro:insert_gz_sim namespace="${namespace}" topic_ns="${topic_ns}" camera="${camera}"/>
         </xacro:if>
     </xacro:macro>
 </robot>

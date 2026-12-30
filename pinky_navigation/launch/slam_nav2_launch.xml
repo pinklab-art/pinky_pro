@@ -1,0 +1,51 @@
+<?xml version='1.0'?>
+<!-- SLAM and Nav2 together: no map file is needed, slam_toolbox publishes map and map -> odom.
+     The map origin is the pose where the robot was started. -->
+<launch>
+    <arg name="namespace" default=""/>
+    <arg name="use_sim_time" default="False"/>
+    <arg name="params_file" default="$(find-pkg-share pinky_navigation)/params/nav2_params.yaml"/>
+    <arg name="slam_params_file" default="$(find-pkg-share pinky_navigation)/params/mapper_params.yaml"/>
+    <arg name="container_name" default="nav2_container"/>
+    <arg name="log_level" default="info"/>
+    <arg name="lifecycle_nodes_nav" default="['controller_server',
+                       'planner_server',
+                       'behavior_server',
+                       'bt_navigator',
+                       'waypoint_follower',
+                       'velocity_smoother']"/>
+
+    <!-- load_composable_node does not add the pushed namespace to its target: give it the full name -->
+    <let name="container_full" value="$(var namespace)/$(var container_name)"/>
+    <!-- per-robot params: namespace root key and scan topic -->
+    <let name="params_full" value="$(command '$(find-pkg-prefix pinky_navigation)/lib/pinky_navigation/nav2_namespace_params.py --params-file=$(var params_file) --namespace=$(var namespace)')"/>
+    <let name="slam_params_full" value="$(command '$(find-pkg-prefix pinky_navigation)/lib/pinky_navigation/nav2_namespace_params.py --params-file=$(var slam_params_file) --namespace=$(var namespace)')"/>
+
+    <group>
+        <push-ros-namespace namespace="$(var namespace)"/>
+        <set_remap from="/tf" to="tf"/>
+        <set_remap from="/tf_static" to="tf_static"/>
+        <set_remap from="/map" to="map"/>
+        <set_remap from="/map_metadata" to="map_metadata"/>
+
+        <include file="$(find-pkg-share slam_toolbox)/launch/online_sync_launch.py">
+            <arg name="slam_params_file" value="$(var slam_params_full)"/>
+            <arg name="use_sim_time" value="$(var use_sim_time)"/>
+        </include>
+
+        <node pkg="rclcpp_components" exec="component_container_isolated" name="$(var container_name)" output="screen" args="--ros-args --log-level $(var log_level)">
+            <param from="$(var params_full)"/>
+            <param name="use_sim_time" value="$(var use_sim_time)"/>
+        </node>
+
+        <!-- the namespace is already pushed above: pass an empty one so it is not added twice -->
+        <include file="$(find-pkg-share pinky_navigation)/launch/navigation_launch.xml">
+            <arg name="namespace" value=""/>
+            <arg name="params_file" value="$(var params_full)"/>
+            <arg name="use_sim_time" value="$(var use_sim_time)"/>
+            <arg name="use_composition" value="True"/>
+            <arg name="container_name" value="$(var container_full)"/>
+            <arg name="lifecycle_nodes" value="$(var lifecycle_nodes_nav)"/>
+        </include>
+    </group>
+</launch>
