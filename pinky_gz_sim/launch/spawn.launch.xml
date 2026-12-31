@@ -1,0 +1,31 @@
+<?xml version='1.0' ?>
+
+<!-- Add one more robot to a running Gazebo (launch_sim.launch.xml). -->
+<launch>
+    <arg name="namespace"/>
+    <arg name="robot_name" default="$(var namespace)"/>
+    <arg name="cam_tilt_deg" default="0"/>
+    <arg name="x" default="0.0"/>
+    <arg name="y" default="0.0"/>
+    <arg name="z" default="0.1"/>
+    <arg name="yaw" default="0.0"/>
+
+    <include file="$(find-pkg-share pinky_description)/launch/upload_robot.launch.py">
+        <arg name='namespace' value='$(var namespace)'/>
+        <arg name='is_sim' value='True'/>
+        <arg name='cam_tilt_deg' value='$(var cam_tilt_deg)'/>
+    </include>
+
+    <node pkg="ros_gz_sim" exec="create" name='create' namespace='$(var namespace)' output='screen' args="-name $(var robot_name) -topic /$(var namespace)/robot_description -x $(var x) -y $(var y) -z $(var z) -Y $(var yaw)">
+        <param name='use_sim_time' value='True'/>
+    </node>
+
+    <node pkg="ros_gz_bridge" exec="parameter_bridge" name='parameter_bridge' namespace='$(var namespace)' output='screen'
+        args="/$(var namespace)/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V
+            /$(var namespace)/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan
+            /$(var namespace)/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry
+            /$(var namespace)/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model
+            /$(var namespace)/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo
+            /$(var namespace)/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist"/>
+    <node pkg="ros_gz_image" exec="image_bridge" name='image_bridge' namespace='$(var namespace)' output='screen' args="/$(var namespace)/camera/image_raw"/>
+</launch>
