@@ -93,11 +93,32 @@ ros2 run nav2_map_server map_saver_cli -f <map name>
 ```
 ros2 launch pinky_navigation bringup_launch.xml map:=<map name>
 ```
+#### launch slam + navigation2 (지도 없이 실행)
+```
+ros2 launch pinky_navigation slam_nav2_launch.xml
+```
 
 #### [ONLY PC] nav2 view
 ```
 ros2 launch pinky_navigation nav2_view.launch.xml
 ```
+
+## 여러 대 실행 (namespace)
+로봇마다 `namespace`를 다르게 지정합니다.
+#### Pinky Pro 실행
+```
+ros2 launch pinky_bringup bringup_robot.launch.xml namespace:=robot1
+```
+#### launch slam + navigation2
+```
+ros2 launch pinky_navigation slam_nav2_launch.xml namespace:=robot1
+```
+#### launch navigation2 (지도 사용)
+```
+ros2 launch pinky_navigation bringup_launch.xml namespace:=robot1 map:=<map name> initial_x:=0.0 initial_y:=0.0 initial_yaw:=0.0
+```
+
+**Note:** `map_building`, `nav2_view`, 웹 서버는 아직 `namespace`를 지원하지 않습니다.
 
 # 시뮬레이션
 ## Pinky Pro 시뮬레이션 실행
@@ -116,6 +137,15 @@ ros2 launch pinky_bringup bringup_sim.launch.xml use_gpu:=true
 #### Gazebo 실행
 ```
 ros2 launch pinky_bringup bringup_sim.launch.xml sim:=gz
+```
+
+#### Gazebo 여러 대 실행 (namespace)
+Gazebo를 실행한 뒤 로봇을 한 대씩 추가합니다.
+```
+ros2 launch pinky_gz_sim spawn.launch.xml namespace:=robot1 x:=-1.5 y:=1.1
+```
+```
+ros2 launch pinky_navigation gz_bringup_launch.xml namespace:=robot1 initial_x:=-1.5 initial_y:=1.1
 ```
 
 ## Map building
